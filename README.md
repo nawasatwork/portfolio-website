@@ -114,7 +114,6 @@ docs/                           how and why everything is built
 | --- | --- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The big picture: tech choices and why, server vs client components, data flow, theming, SEO, the contact API |
 | [docs/FEATURES.md](docs/FEATURES.md) | Every feature and animation explained: which file it's in and how it works |
-| [docs/INTERVIEW-GUIDE.md](docs/INTERVIEW-GUIDE.md) | How to present this project, likely interview questions with answers, trade-offs, what to improve next |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Putting it online (Vercel), custom domain, enabling the contact form email |
 
 ---

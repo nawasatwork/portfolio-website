@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# personal interview prep notes (kept locally, not published)
+docs/INTERVIEW-GUIDE.md
