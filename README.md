@@ -1,5 +1,7 @@
 # Nawas Raza: Portfolio
 
+**Live: [nawas-raza.vercel.app](https://nawas-raza.vercel.app)** · [Blog](https://nawas-raza.vercel.app/blog)
+
 Personal portfolio of **Muhammad Nawas Raza Gillani**, Full-Stack Developer (MERN, Next.js, Angular, AI/LLM applications).
 
 The site is a project in its own right. It's built with the **Next.js App Router**, **React 19**, **Tailwind CSS v4** and **Motion**, and it includes:
