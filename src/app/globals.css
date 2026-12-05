@@ -1,26 +1,337 @@
 @import "tailwindcss";
 
+/*
+ * THEMING
+ * -------
+ * Colours live in CSS custom properties so the theme can be switched at
+ * runtime by flipping one attribute: <html data-theme="dark|light">.
+ * Tailwind v4 reads them through @theme below, so `bg-bg`, `text-ink`,
+ * `border-line`, `text-accent` etc. all follow the active theme.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* light theme */
+  --bg: #f5f4ef;
+  --bg-elevated: #ffffff;
+  --ink: #101114;
+  --ink-muted: #55575f;
+  --ink-faint: #8a8c94;
+  --line: rgb(16 17 20 / 0.1);
+  --accent: #0a8f6a;
+  --accent-2: #5b4bd6;
+  --accent-ink: #ffffff;
+  --glow: rgb(10 143 106 / 0.18);
+  --grid: rgb(16 17 20 / 0.05);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #07080b;
+  --bg-elevated: #0e1015;
+  --ink: #eceef2;
+  --ink-muted: #a1a5b0;
+  --ink-faint: #6b6f7b;
+  --line: rgb(255 255 255 / 0.08);
+  --accent: #6ef2c2;
+  --accent-2: #9d8cff;
+  --accent-ink: #04130d;
+  --glow: rgb(110 242 194 / 0.16);
+  --grid: rgb(255 255 255 / 0.035);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-elevated: var(--bg-elevated);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-ink: var(--accent-ink);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+
+  /* The track is ~7,500px wide per copy, so 120s ≈ 60px per second: calm and readable */
+  --animate-marquee: marquee 120s linear infinite;
+  --animate-pulse-ring: pulse-ring 2s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+  --animate-caret: caret 1s step-end infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Typewriter cursor: visible for half a second, hidden for half (step-end = no fade) */
+@keyframes caret {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Slides a wide gradient back and forth behind text */
+@keyframes gradient-flow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.8; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem; /* keeps anchored sections clear of the fixed navbar */
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  /* Safety net: decorative glows must never cause sideways scrolling on phones.
+     `clip` (unlike `hidden`) doesn't create a scroll container. */
+  overflow-x: clip;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Faint engineering-paper grid behind everything */
+.bg-grid {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Gradient text used for accent words */
+.text-gradient {
+  background: linear-gradient(100deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Animated version for the hero name: the gradient is 3x wider than the
+   letter and slides back and forth, so the colours flow through it. Each
+   letter gets a different negative animation-delay (Hero.jsx), so the
+   colour wave travels across the word instead of every letter pulsing in sync. */
+.text-gradient-flow {
+  background: linear-gradient(100deg, var(--accent), var(--accent-2), var(--accent), var(--accent-2));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-flow 5s ease-in-out infinite;
+}
+
+/* Film-grain overlay: an SVG noise texture, so no image request is needed */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Theme switch: turn off the default cross-fade so our circular clip-path
+   animation (lib/theme.js) is the only thing the user sees. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/*
+ * BLOG ARTICLE TYPOGRAPHY
+ * -----------------------
+ * Styles for the HTML that lib/markdown.js generates from a post. Written by
+ * hand (instead of a typography plugin) so every colour comes from the theme
+ * variables and follows light/dark automatically.
+ * "Lobotomised owl" spacing (> * + *) puts space between blocks, never before
+ * the first one.
+ */
+.article {
+  max-width: 68ch;
+  font-size: 1.075rem;
+  line-height: 1.8;
+  color: color-mix(in oklab, var(--ink) 84%, var(--bg));
+  overflow-wrap: break-word;
+}
+.article > * + * { margin-top: 1.35em; }
+
+.article h2,
+.article h3 {
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-wrap: balance;
+  scroll-margin-top: 6rem;
+}
+.article h2 { font-size: 1.85rem; margin-top: 2.4em; }
+.article h3 { font-size: 1.35rem; margin-top: 2em; }
+.article h2 + *,
+.article h3 + * { margin-top: 0.75em; }
+
+/* Headings link to themselves; a "#" appears on hover */
+.article .heading-link { color: inherit; text-decoration: none; }
+.article .heading-link::after {
+  content: "#";
+  margin-left: 0.4em;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.article .heading-link:hover::after,
+.article .heading-link:focus-visible::after { opacity: 1; }
+
+.article a:not(.heading-link) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--accent) 40%, transparent);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s;
+}
+.article a:not(.heading-link):hover { text-decoration-color: var(--accent); }
+
+.article strong { color: var(--ink); font-weight: 600; }
+
+.article ul,
+.article ol { padding-left: 1.4em; }
+.article ul { list-style: disc; }
+.article ol { list-style: decimal; }
+.article li + li { margin-top: 0.45em; }
+.article li::marker { color: var(--accent); }
+.article li > ul,
+.article li > ol { margin-top: 0.45em; }
+
+/* GitHub task lists: "- [x] done" */
+.article li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.4em; }
+.article input[type="checkbox"] { accent-color: var(--accent); margin-right: 0.5em; }
+
+/* Blockquotes become editorial pull quotes */
+.article blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 1.25em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.35em;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.article hr {
+  border: 0;
+  height: 1px;
+  background: var(--line);
+  margin: 3em 0;
+}
+
+.article img {
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+}
+
+.article table {
+  display: block; /* lets wide tables scroll sideways on phones */
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+.article th,
+.article td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.6em 1em 0.6em 0;
+  text-align: left;
+}
+.article th { color: var(--ink); font-weight: 600; }
+
+/* Inline `code` */
+.article :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.15em 0.4em;
+  border-radius: 0.4em;
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  color: var(--ink);
+}
+
+/* Code blocks (rehype-pretty-code + Shiki) */
+.article figure[data-rehype-pretty-code-figure] {
+  position: relative;
+  margin-top: 1.75em;
+  margin-bottom: 1.75em;
+}
+.article pre {
+  overflow-x: auto;
+  padding: 1.1rem 0;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.7;
+}
+.article pre code { display: grid; }
+.article pre [data-line] { padding: 0 1.25rem; }
+.article pre [data-highlighted-line] {
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+  box-shadow: inset 2px 0 var(--accent);
+}
+/* Shiki writes BOTH themes' colours into each token as CSS variables;
+   we pick one based on the site theme. Switching theme needs no re-render. */
+.article pre span { color: var(--shiki-light); }
+[data-theme="dark"] .article pre span { color: var(--shiki-dark); }
+
+/* ```js title="file.js"``` → a filename tab above the block */
+.article [data-rehype-pretty-code-title] {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  padding: 0 0 0.5rem 0.25rem;
+}
+
+/* Copy button injected by lib/markdown.js, wired up in ArticleBody.jsx */
+.article .copy-code {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  opacity: 0;
+  transition: opacity 0.2s, color 0.2s, border-color 0.2s;
+  cursor: pointer;
+}
+/* when the block has a filename tab, drop the button below it */
+.article figure:has([data-rehype-pretty-code-title]) .copy-code { top: 2.4rem; }
+.article figure:hover .copy-code,
+.article .copy-code:focus-visible,
+.article .copy-code[data-copied] { opacity: 1; }
+.article .copy-code:hover { color: var(--ink); border-color: color-mix(in oklab, var(--accent) 50%, transparent); }
+.article .copy-code[data-copied] { color: var(--accent); }
+@media (hover: none) {
+  .article .copy-code { opacity: 1; } /* touch screens have no hover */
+}
+
+/* Visible keyboard focus everywhere, invisible for mouse users */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
